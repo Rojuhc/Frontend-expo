@@ -1,0 +1,19 @@
+import React from 'react'
+
+export default function TodoStats() {
+  const stats = {
+    total: 10,
+    active: 2,
+    completed: 3,
+  }
+
+  return (
+    <div className='mb-4 text-center'>
+      <div className='inline-flex justify-center gap-4 px-4 py-2 bg-gray-100 rounded-lg text-sm text-gray-600'>
+        <span>📋 Total: {stats.total}</span>
+        <span>⌛ Active: {stats.active}</span>
+        <span>☑️ Completed: {stats.completed}</span>
+      </div>
+    </div>
+  )
+}
