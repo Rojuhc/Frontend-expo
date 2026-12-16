@@ -1,37 +1,85 @@
 import { Todo } from "@/types/todo";
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 interface TodoStore {
-    todos: Todo[],
-    addTodo: (text: string) => void
+  todos: Todo[];
+  addTodo: (text: string) => void;
+  deleteTodo: (id: string) => void;
+  toggleTodo: (id: string) => void;
+  updateTodo: (id: string, text: string) => void;
+  getTodoStats: () => { total: number; active: number; completed: number };
 }
 
-export const useTodoStore = create<TodoStore>((set) => ({
-  todos: [
-    {
-      id: "1",
-      text: "Learn Zustand",
-      completed: false,
-      createdAt: new Date("2026-12-14"),
-    },
-    {
-      id: "2",
-      text: "Implement Next app",
-      completed: true,
-      createdAt: new Date("2026-12-15"),
-    },
-  ],
+export const useTodoStore = create<TodoStore>()(
+  persist(
+    (set, get) => ({
+      todos: [
+        // {
+        //   id: "1",
+        //   text: "Learn Zustand",
+        //   completed: false,
+        //   createdAt: new Date("2026-12-14"),
+        // },
+        // {
+        //   id: "2",
+        //   text: "Implement Next app",
+        //   completed: true,
+        //   createdAt: new Date("2026-12-15"),
+        // },
+      ],
 
-  //Create
-  addTodo: (text: string) => set((state) => ({
-    todos: [
-        ...state.todos,
-        {
-            id: Date.now().toString(),
-            text: text.trim(),
-            completed: false,
-            createdAt: new Date(),
-        }
-    ]
-  }))
-}));
+      //Create
+      addTodo: (text: string) =>
+        set((state) => ({
+          todos: [
+            ...state.todos,
+            {
+              id: Date.now().toString(),
+              text: text.trim(),
+              completed: false,
+              createdAt: new Date(),
+            },
+          ],
+        })),
+
+      //Delete
+      deleteTodo: (id: string) =>
+        set((state) => ({
+          todos: state.todos.filter((todo) => todo.id !== id),
+        })),
+
+      // Update Toggle
+      toggleTodo: (id: string) =>
+        set((state) => ({
+          todos: state.todos.map(
+            (todo) =>
+              todo.id === id
+                ? { ...todo, completed: !todo.completed } // update specific todo
+                : todo, // keep other todos unchanged
+          ),
+        })),
+
+      // Update Todo Text
+      updateTodo: (id: string, text: string) =>
+        set((state) => ({
+          todos: state.todos.map((todo) =>
+            todo.id === id ? { ...todo, text: text.trim() } : todo,
+          ),
+        })),
+
+      // Computed Values
+      getTodoStats: () => {
+        const { todos } = get();
+        return {
+          total: todos.length,
+          active: todos.filter((todo) => !todo.completed).length,
+          completed: todos.filter((todo) => todo.completed).length,
+        };
+      },
+    }),
+    {
+      name: "Todo-Storage",
+    },
+  ),
+);

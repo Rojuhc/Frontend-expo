@@ -1,10 +1,20 @@
-import React from 'react'
+"use client";
+
+import { useTodoStore } from '@/lib/todo-store'
+import React, { useEffect, useState } from 'react'
 
 export default function TodoStats() {
-  const stats = {
-    total: 10,
-    active: 2,
-    completed: 3,
+  const getTodoStats = useTodoStore((state) => state.getTodoStats);
+  const stats = getTodoStats();
+
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);  
+  }, []);
+
+  if(!mounted){
+    return <div className='mb-4 text-gray-500 text-center'>Loading...</div>
   }
 
   return (
